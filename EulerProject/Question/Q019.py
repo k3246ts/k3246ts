@@ -33,6 +33,11 @@ def days_in_month(year, month):
 
 
 def count_first_of_month_sundays(start_year=1901, end_year=2000):
+    if start_year < 1900:
+        raise ValueError("start_year must be >= 1900")
+    if end_year < start_year:
+        raise ValueError("end_year must be >= start_year")
+
     # 0 = Sunday, 1 = Monday, ..., 6 = Saturday; 1 Jan 1900 was a Monday.
     day_of_week = 1
     sundays = 0
@@ -46,5 +51,9 @@ def count_first_of_month_sundays(start_year=1901, end_year=2000):
     return sundays
 
 
+def solve(start_year=1901, end_year=2000):
+    return count_first_of_month_sundays(start_year, end_year)
+
+
 if __name__ == "__main__":
-    print(count_first_of_month_sundays())
+    print(solve())

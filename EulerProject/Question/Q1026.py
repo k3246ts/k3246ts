@@ -20,6 +20,13 @@ Answer 445425571
 
 from itertools import permutations
 import math
+from pathlib import Path
+import sys
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from EulerProject.Common.math_utils import divisors, totient
 
 MOD = 10**9 + 7
 
@@ -43,7 +50,7 @@ def build_automaton(c):
         for x in range(c):
             if x in s:
                 j = s.index(x)
-                adj[i].append(idx[s[j + 1:] + (x,)])
+                adj[i].append(idx[s[j + 1 :] + (x,)])
             elif len(s) < c - 1:
                 adj[i].append(idx[s + (x,)])
 
@@ -127,63 +134,55 @@ def eval_linear_recurrence(init, rec, n, mod=MOD):
     return sum(res[i] * init[i] for i in range(L)) % mod
 
 
-def divisors(n):
-    divs = []
-    d = 1
-    while d * d <= n:
-        if n % d == 0:
-            divs.append(d)
-            if d * d != n:
-                divs.append(n // d)
-        d += 1
-    return sorted(divs)
-
-
-def totient(m):
-    res = m
-    p = 2
-    while p * p <= m:
-        if m % p == 0:
-            while m % p == 0:
-                m //= p
-            res -= res // p
-        p += 1
-    if m > 1:
-        res -= res // m
-    return res
-
-
-def rainbow_necklaces(c, n, mod=MOD):
-    """Compute Q(c, n) modulo mod using Burnside's lemma and DFA trace recurrence."""
-    n_states, adj, reps = build_automaton(c)
-    sample_len = min(2 * n_states + 20, 200)
-
-    traces = [0] * (sample_len + 1)
-    krylov = []
-    for start, mult in reps:
-        vec = [0] * n_states
-        vec[start] = 1
-        traces[0] = (traces[0] + mult) % mod
-        vecs = [vec]
-        for d in range(1, sample_len + 1):
-            vec = step_vec(vec, adj, mod)
-            traces[d] = (traces[d] + mult * vec[start]) % mod
-            if d <= sample_len // 2:
-                vecs.append(vec)
-        krylov.append(vecs)
-
-    rec = berlekamp_massey(traces, mod)
+def _annihilates_all_reps(rec, krylov, n_states, mod):
     L = len(rec)
-
-    # Verify P(A) e_u == 0 for every S_c-orbit representative (proves P(A) == 0 on all states).
+    if any(len(vecs) <= L for vecs in krylov):
+        return False
     for vecs in krylov:
         for j in range(n_states):
             val = vecs[L][j]
             for i in range(L):
                 val = (val - rec[i] * vecs[L - 1 - i][j]) % mod
             if val != 0:
-                raise ValueError("Recurrence does not annihilate the transition matrix.")
+                return False
+    return True
 
+
+def rainbow_necklaces(c, n, mod=MOD):
+    """Compute Q(c, n) modulo mod using Burnside's lemma and DFA trace recurrence."""
+    if c <= 1:
+        raise ValueError("c must be > 1")
+    if n <= 0:
+        raise ValueError("n must be > 0")
+
+    n_states, adj, reps = build_automaton(c)
+    max_sample = 2 * n_states + 20
+    sample_len = min(max_sample, 200)
+
+    while True:
+        traces = [0] * (sample_len + 1)
+        krylov = []
+        krylov_limit = sample_len // 2
+        for start, mult in reps:
+            vec = [0] * n_states
+            vec[start] = 1
+            traces[0] = (traces[0] + mult) % mod
+            vecs = [vec]
+            for d in range(1, sample_len + 1):
+                vec = step_vec(vec, adj, mod)
+                traces[d] = (traces[d] + mult * vec[start]) % mod
+                if d <= krylov_limit:
+                    vecs.append(vec)
+            krylov.append(vecs)
+
+        rec = berlekamp_massey(traces, mod)
+        if _annihilates_all_reps(rec, krylov, n_states, mod):
+            break
+        if sample_len >= max_sample:
+            raise ValueError("Failed to find an annihilating minimal recurrence.")
+        sample_len = min(max_sample, sample_len * 2)
+
+    L = len(rec)
     total = 0
     for d in divisors(n):
         if d >= c:
@@ -194,5 +193,9 @@ def rainbow_necklaces(c, n, mod=MOD):
     return total * pow(n, mod - 2, mod) % mod
 
 
+def solve(c=5, n=10**6 + 1, mod=MOD):
+    return rainbow_necklaces(c, n, mod)
+
+
 if __name__ == "__main__":
-    print(rainbow_necklaces(5, 10**6 + 1))
+    print(solve())

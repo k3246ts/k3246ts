@@ -2,7 +2,7 @@
 Created on 2018. 1. 9.
 
 Longest Collatz sequence
-Problem 14 
+Problem 14
 The following iterative sequence is defined for the set of positive integers:
 
 n -> n/2 (n is even)
@@ -17,38 +17,38 @@ Which starting number, under one million, produces the longest chain?
 
 NOTE: Once the chain starts the terms are allowed to go above one million.
 
-Answer maxOfIndex : 837799 max : 525
+Answer 837799
 
 @author: sharb
 '''
-import time
-t=time.time()
 
-nums = {1:1}
-nums_cur = {}
-# n - number we start to count until 1, cur - current number, count - current item number
-n=1
-cur=1
-count=1
-maxNum=0
-while n < 1000000:
-    #if not n%100000: print 'n=', n
-    #print 'n='+str(n), 'cur='+str(cur), 'count='+str(count), 'max='+str(max)
-    if cur in nums:
-        tmp=count+nums[cur]
-        if tmp-1 > maxNum:
-            print ('New max:', tmp-1, 'num:', n, time.time()-t)
-            maxNum=tmp-1
-        for i in nums_cur.keys():
-            nums[i]=nums[cur]+count-nums_cur[i]
-        nums_cur={}
-        # Increase n until it doesn't appear in the checked-numbers array
-        while n in nums:
-            n+=1
-        cur=n
-        count=1
-    nums_cur[cur]=count
-    count+=1
-    if cur%2: cur=3*cur+1
-    else: cur/=2
-print ('Done.', time.time()-t)
+
+def collatz_length(n, cache=None):
+    if cache is None:
+        cache = {1: 1}
+    path = []
+    cur = n
+    while cur not in cache:
+        path.append(cur)
+        cur = 3 * cur + 1 if cur % 2 else cur // 2
+    length = cache[cur]
+    for value in reversed(path):
+        length += 1
+        cache[value] = length
+    return cache[n]
+
+
+def solve(limit=1_000_000):
+    cache = {1: 1}
+    best_start = 1
+    best_length = 1
+    for n in range(2, limit):
+        length = collatz_length(n, cache)
+        if length > best_length:
+            best_length = length
+            best_start = n
+    return best_start
+
+
+if __name__ == "__main__":
+    print(solve())

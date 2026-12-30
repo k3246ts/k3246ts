@@ -2,7 +2,7 @@
 Created on 2018. 1. 3.
 
 10001st prime
-Problem 7 
+Problem 7
 By listing the first six prime numbers: 2, 3, 5, 7, 11, and 13, we can see that the 6th prime is 13.
 
 What is the 10 001st prime number?
@@ -12,39 +12,29 @@ Answer 104743
 @author: sharb
 '''
 
-import math
+import sys
+from pathlib import Path
 
-def isPrime(n):
-    if n == 1:
-        return False
-    elif n < 4:
-        return True
-    elif n % 2 == 0 :
-        return False
-    elif n < 9:
-        return True
-    elif n % 3 == 0:
-        return False
-    else :
-        r = math.floor(math.sqrt(n))
-        f = 5
-        while f <= r :
-            if n % f == 0 :
-                return False
-            if n % (f+2) == 0:
-                return False
-            f = f + 6
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-        return True
+from EulerProject.Common.math_utils import is_prime
 
-limit = 10001
-count = 1
-candidate = 1
-while True:
-    candidate = candidate + 2
-    if isPrime(candidate):
-        count = count + 1
-    if count == limit:
-        break
 
-print(candidate)
+def solve(nth=10001):
+    if nth < 1:
+        raise ValueError("nth must be >= 1")
+    if nth == 1:
+        return 2
+
+    count = 1
+    candidate = 1
+    while count < nth:
+        candidate += 2
+        if is_prime(candidate):
+            count += 1
+    return candidate
+
+
+if __name__ == "__main__":
+    print(solve())

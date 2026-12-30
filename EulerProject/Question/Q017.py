@@ -2,11 +2,10 @@
 Created on 2018. 1. 10.
 
 Number letter counts
-Problem 17 
+Problem 17
 If the numbers 1 to 5 are written out in words: one, two, three, four, five, then there are 3 + 3 + 5 + 4 + 4 = 19 letters used in total.
 
 If all the numbers from 1 to 1000 (one thousand) inclusive were written out in words, how many letters would be used?
-
 
 NOTE: Do not count spaces or hyphens. For example, 342 (three hundred and forty-two) contains 23 letters and 115 (one hundred and fifteen) contains 20 letters. The use of "and" when writing out numbers is in compliance with British usage.
 
@@ -15,57 +14,61 @@ Answer 21124
 @author: sharb
 '''
 
-def num_to_word(num):
-    words = ['and', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand']
+ONES = (
+    "",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+)
+TENS = (
+    "",
+    "",
+    "twenty",
+    "thirty",
+    "forty",
+    "fifty",
+    "sixty",
+    "seventy",
+    "eighty",
+    "ninety",
+)
 
-    n = num.__str__()
-    word_len = n.__len__()
 
-    if word_len == 1 or num < 21:
-        return words[int(num)]
-    elif word_len == 2:
-        if num < 30:
-            return words[20] + num_to_word(n[-1])
-        elif num == 30:
-            return words[21]
-        elif num < 40:
-            return words[21] + num_to_word(n[-1])
-        elif num == 40:
-            return words[22]
-        elif num < 50:
-            return words[22] + num_to_word(n[-1])
-        elif num == 50:
-            return words[23]
-        elif num < 60:
-            return words[23] + num_to_word(n[-1])
-        elif num == 60:
-            return words[24]
-        elif num < 70:
-            return words[24] + num_to_word(n[-1])
-        elif num == 70:
-            return words[25]
-        elif num < 80:
-            return words[25] + num_to_word(n[-1])
-        elif num == 80:
-            return words[26]
-        elif num < 90:
-            return words[26] + num_to_word(n[-1])
-        elif num == 90:
-            return words[27]
-        elif num < 100:
-            return words[27] + num_to_word(n[-1])
-    elif word_len == 3:
-        if num%100 == 0:
-            return num_to_word(n[0]) + words[28]
-        else:
-            return num_to_word(n[0]) + words[28] + words[0] + num_to_word(int(n[1:]))
-    elif word_len == 4:
-        return 'onethousand' # not going to implement due to not needed for challenge
+def number_to_words(n):
+    if not 1 <= n <= 1000:
+        raise ValueError("n must be between 1 and 1000")
+    if n == 1000:
+        return "onethousand"
+    if n < 20:
+        return ONES[n]
+    if n < 100:
+        return TENS[n // 10] + ONES[n % 10]
+    hundreds = ONES[n // 100] + "hundred"
+    remainder = n % 100
+    if remainder == 0:
+        return hundreds
+    return hundreds + "and" + number_to_words(remainder)
 
-sumNum = 0
-for i in range(1, 1001):
-    word = num_to_word(i)
-    sum += word.__len__()
-    # print word # debugging to make sure numbers are done right
 
-print(sumNum)
+def solve(limit=1000):
+    return sum(len(number_to_words(n)) for n in range(1, limit + 1))
+
+
+if __name__ == "__main__":
+    print(solve())

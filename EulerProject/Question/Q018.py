@@ -68,5 +68,9 @@ def max_path_sum(triangle_text):
     return triangle[0][0]
 
 
+def solve(triangle_text=TRIANGLE_DATA):
+    return max_path_sum(triangle_text)
+
+
 if __name__ == "__main__":
-    print(max_path_sum(TRIANGLE_DATA))
+    print(solve())

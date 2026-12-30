@@ -20,5 +20,9 @@ def factorial_digit_sum(n):
     return sum(int(digit) for digit in str(math.factorial(n)))
 
 
+def solve(n=100):
+    return factorial_digit_sum(n)
+
+
 if __name__ == "__main__":
-    print(factorial_digit_sum(100))
+    print(solve())

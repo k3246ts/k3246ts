@@ -2,7 +2,7 @@
 Created on 2018. 1. 3.
 
 Largest product in a grid
-Problem 11 
+Problem 11
 In the 20x20 grid below, four numbers along a diagonal line have been marked in red.
 
 08 02 22 97 38 15 00 40 00 75 04 05 07 78 52 12 50 77 91 08
@@ -33,8 +33,10 @@ Answer 70600674
 @author: sharb
 '''
 
-#matrix setting
-t='''08 02 22 97 38 15 00 40 00 75 04 05 07 78 52 12 50 77 91 08
+import math
+
+GRID_DATA = """
+08 02 22 97 38 15 00 40 00 75 04 05 07 78 52 12 50 77 91 08
 49 49 99 40 17 81 18 57 60 87 17 40 98 43 69 48 04 56 62 00
 81 49 31 73 55 79 14 29 93 71 40 67 53 88 30 03 49 13 36 65
 52 70 95 23 04 60 11 42 69 24 68 56 01 32 56 71 37 02 36 91
@@ -53,44 +55,31 @@ t='''08 02 22 97 38 15 00 40 00 75 04 05 07 78 52 12 50 77 91 08
 04 42 16 73 38 25 39 11 24 94 72 18 08 46 29 32 40 62 76 36
 20 69 36 41 72 30 23 88 34 62 99 69 82 67 59 85 74 04 36 16
 20 73 35 29 78 31 90 01 74 31 49 71 48 86 81 16 23 57 05 54
-01 70 54 71 83 51 54 69 16 92 33 48 61 43 52 01 89 19 67 48'''
-a = t.split('\n')
-mtrx =[]
-mtrxloop = []
+01 70 54 71 83 51 54 69 16 92 33 48 61 43 52 01 89 19 67 48
+"""
 
-for i in a:
-    mtrxloop = i.split(' ')
-    mtrx.append(mtrxloop)
 
-maxNum = 0 
+def solve(length=4, grid_text=GRID_DATA):
+    grid = [
+        [int(num) for num in line.split()]
+        for line in grid_text.strip().splitlines()
+    ]
+    rows = len(grid)
+    cols = len(grid[0])
+    directions = ((0, 1), (1, 0), (1, 1), (1, -1))
 
-#left to right
-for i in range(0, 20):
-    for j in range(0, 17):
-        temp = int(mtrx[i][j])* int(mtrx[i][j+1]) * int(mtrx[i][j+2])* int(mtrx[i][j+3])
-        if temp > maxNum:
-            maxNum = temp
-#print(str(maxNum))
-#left to cross right down
-for i in range(0, 17):
-    for j in range(0, 17):
-        temp = int(mtrx[i][j])* int(mtrx[i+1][j+1]) * int(mtrx[i+2][j+2])* int(mtrx[i+3][j+3])
-        if temp > maxNum:
-            maxNum = temp
-# print(str(maxNum))        
-#right to cross left down
-for i in range(3, 20):
-    for j in range(0, 17):
-#         print(str(i)+ ' '+str(j))
-        temp = int(mtrx[i][j])* int(mtrx[i-1][j+1]) * int(mtrx[i-2][j+2])* int(mtrx[i-3][j+3])
-        if temp > maxNum:
-            maxNum = temp
-# print(str(maxNum))
-#up to down
-for i in range(0, 17):
-    for j in range(0, 20):
-        temp = int(mtrx[i][j])* int(mtrx[i+1][j]) * int(mtrx[i+2][j])* int(mtrx[i+3][j])
-        if temp > maxNum:
-            maxNum = temp
-            
-print(str(maxNum))
+    best = 0
+    for r in range(rows):
+        for c in range(cols):
+            for dr, dc in directions:
+                end_r = r + (length - 1) * dr
+                end_c = c + (length - 1) * dc
+                if 0 <= end_r < rows and 0 <= end_c < cols:
+                    prod = math.prod(grid[r + k * dr][c + k * dc] for k in range(length))
+                    if prod > best:
+                        best = prod
+    return best
+
+
+if __name__ == "__main__":
+    print(solve())
