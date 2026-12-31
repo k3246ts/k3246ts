@@ -43,6 +43,7 @@ EXPECTED_ANSWERS = {
     "Q018": 1074,
     "Q019": 171,
     "Q020": 648,
+    "Q021": 31626,
     "Q1026": 445425571,
 }
 
@@ -140,6 +141,11 @@ class TestProblemExamples(unittest.TestCase):
             q19.solve(1899, 2000)
 
         self.assertEqual(load_question("Q020").solve(10), 27)
+
+        q21 = load_question("Q021")
+        self.assertEqual(q21.proper_divisor_sums(300)[220], 284)
+        self.assertEqual(q21.proper_divisor_sums(300)[284], 220)
+        self.assertEqual(q21.solve(300), 504)
 
         q1026 = load_question("Q1026")
         self.assertEqual(q1026.solve(2, 5), 6)
